@@ -1,0 +1,8 @@
+ultralytics>=8.3.0
+opencv-python>=4.8
+numpy>=1.24
+pyyaml>=6.0
+# OCR (CPU). For NVIDIA GPU install the matching paddlepaddle-gpu build instead,
+# see https://www.paddlepaddle.org.cn/en/install/quick
+paddlepaddle>=2.6
+paddleocr>=2.7

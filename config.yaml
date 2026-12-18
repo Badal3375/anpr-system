@@ -1,0 +1,51 @@
+# ---------------- Input ----------------
+source: "0"                 # webcam index, video file path, or rtsp:// URL
+display_height: 720         # height of the live window (dashboard is added on the right)
+frame_skip: 0               # process every (frame_skip+1)-th frame (0 = every frame)
+
+# ---------------- Models ----------------
+vehicle_model: yolov8n.pt   # COCO model, auto-downloaded by Ultralytics
+plate_model: weights/license_plate.pt   # <-- YOU must supply this (see README)
+tracker: bytetrack.yaml
+device: ""                  # "" = auto, "cpu", "0" (first GPU), "mps"
+imgsz: 960
+vehicle_conf: 0.35
+plate_conf: 0.40
+
+# COCO ids: 1 bicycle, 2 car, 3 motorcycle, 5 bus, 7 truck
+vehicle_classes: [1, 2, 3, 5, 7]
+skip_classes: [1, 3]        # bikes/bicycles are tracked but never read
+
+# ---------------- Zone ----------------
+zone_file: zone.json        # 4 normalised points; created by the zone selector
+
+# ---------------- "Plate fully in view" gate ----------------
+edge_margin: 6              # px; plate box must stay this far from frame border
+min_plate_w: 70
+min_plate_h: 20
+min_aspect: 1.2             # width / height
+max_aspect: 6.5
+require_full_plate_in_zone: true   # all 4 plate corners must be inside the zone
+min_sharpness: 30.0         # Laplacian variance; rejects motion-blurred crops
+
+# ---------------- OCR ----------------
+ocr_interval: 3             # run OCR on a vehicle at most every N processed frames
+crop_pad: 0.06              # padding added around the plate crop
+min_read_conf: 0.45         # single-read confidence floor
+min_text_len: 6
+max_text_len: 11
+plate_format: indian        # "indian" = positional fixes + validation, "none" = raw text
+
+# ---------------- Voting ----------------
+min_votes: 4                # reads needed before a lock is allowed
+max_votes: 12               # give up / force decision after this many reads
+lock_ratio: 0.80            # mean per-character agreement needed to lock
+min_lock_conf: 0.60         # mean OCR confidence needed to lock
+valid_bonus: 1.5            # weight multiplier for reads matching the plate format
+
+# ---------------- Housekeeping ----------------
+state_ttl: 150              # forget a vehicle track after N frames unseen
+live_hold: 45               # frames to keep the "live read" card after last update
+dedupe_seconds: 30          # same plate text is not re-added to "recent" within this window
+output_dir: output
+save_crops: true
